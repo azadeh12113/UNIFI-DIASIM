@@ -22,9 +22,7 @@ func NewWorld(initialPositions map[core.NodeID]Position) *World {
 		positions[id] = position
 	}
 
-	return &World{
-		positions: positions,
-	}
+	return &World{positions: positions}
 }
 
 // Position returns a node's position.
