@@ -27,7 +27,6 @@ type FailureConfig struct {
 type SimConfig struct {
 	Nodes     []NodeID
 	Topology  TopologyReader
-	Mover     Mover
 	Algorithm Algorithm
 	Delay     DelayModel
 	Seed      int64
@@ -486,13 +485,6 @@ func (s *Simulator) commit(result computeResult) {
 			msg := &Message{From: from, To: to, Payload: a.Payload}
 			s.pushEvent(&Event{Time: deliverAt, Type: EventMessage, NodeID: to, Msg: msg})
 			s.log.msgScheduled(t, from, to, deliverAt, a.Payload)
-
-		case ActionMove:
-			if s.cfg.Mover == nil {
-				panic("ActionMove requires SimConfig.Mover")
-			}
-			fromPosition, toPosition := s.cfg.Mover.Move(from, a.MoveTarget, a.MoveMaxStep)
-			s.log.nodeMove(t, from, fromPosition, toPosition)
 
 		case ActionSetTimer:
 			fireAt := t + a.Delay
