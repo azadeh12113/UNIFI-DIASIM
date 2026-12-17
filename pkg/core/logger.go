@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"io"
 	"sync"
+
+	"diasim/pkg/geometry"
 )
 
 type Level int
@@ -139,4 +141,10 @@ func (l *Logger) nodeByzantine(t int64, id NodeID) {
 func (l *Logger) byzantineSend(t int64, from, to NodeID, payload any) {
 	l.log(LogEntry{t, LevelWarn, "BYZ_SEND", from,
 		fmt.Sprintf("to=%s payload=%v (adversary-controlled)", to, payload)})
+}
+
+// nodeMove records a committed node movement.
+func (l *Logger) nodeMove(t int64, id NodeID, from, to geometry.Position) {
+	l.log(LogEntry{t, LevelInfo, "NODE_MOVE", id,
+		fmt.Sprintf("from=(%g,%g) to=(%g,%g)", from.X, from.Y, to.X, to.Y)})
 }
