@@ -1,6 +1,9 @@
 package core
 
-import "fmt"
+import (
+	"diasim/pkg/geometry"
+	"fmt"
+)
 
 type NodeID string
 
@@ -61,6 +64,7 @@ type ActionType string
 const (
 	ActionSend     ActionType = "SEND"
 	ActionSetTimer ActionType = "SET_TIMER"
+	ActionMove     ActionType = "MOVE"
 )
 
 type Action struct {
@@ -70,4 +74,7 @@ type Action struct {
 	Payload any
 
 	Delay int64
+
+	MoveTarget  geometry.Position
+	MoveMaxStep float64
 }

@@ -156,6 +156,36 @@ func TestUnitDiskNeighborsAreSortedDeterministically(t *testing.T) {
 	}
 }
 
+func TestUnitDiskNeighborsExcludeSelfAndReturnEmptyWhenNone(t *testing.T) {
+	world := NewWorld(map[core.NodeID]Position{
+		"A": {X: 0, Y: 0},
+		"B": {X: 10, Y: 10},
+	})
+	topology := NewUnitDisk(world, 1)
+
+	got := topology.Neighbors("A")
+	if len(got) != 0 {
+		t.Fatalf("Neighbors(A) = %v, want empty result", got)
+	}
+	if topology.HasEdge("A", "A") {
+		t.Fatal("a node must not be its own neighbor")
+	}
+}
+
+func TestUnitDiskNeighborsPanicsWhenNodeIsMissing(t *testing.T) {
+	world := NewWorld(map[core.NodeID]Position{
+		"A": {X: 0, Y: 0},
+	})
+	topology := NewUnitDisk(world, 1)
+
+	defer func() {
+		if recovered := recover(); recovered == nil {
+			t.Fatal("Neighbors() did not panic when the requested node was missing")
+		}
+	}()
+	topology.Neighbors("missing")
+}
+
 func TestUnitDiskZeroRadiusIncludesDistinctNodesAtSamePosition(t *testing.T) {
 	world := NewWorld(map[core.NodeID]Position{
 		"A": {X: 1, Y: 1},

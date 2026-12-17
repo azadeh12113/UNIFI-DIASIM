@@ -2,33 +2,25 @@ package mobile
 
 import (
 	"fmt"
-	"math"
-	"sort"
 
 	"diasim/pkg/core"
+	"diasim/pkg/geometry"
 )
 
-// World stores the positions of nodes in the simulated two-dimensional space.
+// World stores node positions and provides geometric operations.
 type World struct {
-	positions map[core.NodeID]Position
+	positions map[core.NodeID]geometry.Position
 }
 
-// NewWorld creates a world with initial positions for its nodes.
-// The supplied map is copied so later changes to it do not modify the world.
-func NewWorld(initialPositions map[core.NodeID]Position) *World {
-	positions := make(map[core.NodeID]Position, len(initialPositions))
-
+func NewWorld(initialPositions map[core.NodeID]geometry.Position) *World {
+	positions := make(map[core.NodeID]geometry.Position, len(initialPositions))
 	for id, position := range initialPositions {
 		positions[id] = position
 	}
-
 	return &World{positions: positions}
 }
 
-// Position returns a node's position.
-// It panics if the node has no position, because every node in the world
-// is expected to have an initial position.
-func (w *World) Position(id core.NodeID) Position {
+func (w *World) Position(id core.NodeID) geometry.Position {
 	position, ok := w.positions[id]
 	if !ok {
 		panic(fmt.Sprintf("position missing for node %q", id))
@@ -36,36 +28,15 @@ func (w *World) Position(id core.NodeID) Position {
 	return position
 }
 
-// Distance returns the distance between two nodes.
 func (w *World) Distance(a, b core.NodeID) float64 {
-	posA := w.Position(a)
-	posB := w.Position(b)
-	return posA.DistanceTo(posB)
+	return w.Position(a).DistanceTo(w.Position(b))
 }
 
-// Neighbors returns the nodes whose positions are within radius of id.
-// The node itself is excluded. A node exactly radius units away is included.
-// Results are sorted by NodeID so their order is deterministic.
-func (w *World) Neighbors(id core.NodeID, radius float64) []core.NodeID {
-	if radius < 0 || math.IsNaN(radius) {
-		panic(fmt.Sprintf("invalid communication radius %v: radius must be non-negative and not NaN", radius))
-	}
-
-	center := w.Position(id)
-	neighbors := make([]core.NodeID, 0)
-
-	for otherID, otherPosition := range w.positions {
-		if otherID == id {
-			continue
-		}
-		if center.DistanceTo(otherPosition) <= radius {
-			neighbors = append(neighbors, otherID)
-		}
-	}
-
-	sort.Slice(neighbors, func(i, j int) bool {
-		return neighbors[i] < neighbors[j]
-	})
-
-	return neighbors
+// Move advances a node towards target by at most maxStep and updates its
+// position. It returns the position before and after the movement.
+func (w *World) Move(id core.NodeID, target geometry.Position, maxStep float64) (from, to geometry.Position) {
+	from = w.Position(id)
+	to = from.MoveTowards(target, maxStep)
+	w.positions[id] = to
+	return from, to
 }

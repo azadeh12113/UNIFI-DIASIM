@@ -1,5 +1,7 @@
 package core
 
+import "diasim/pkg/geometry"
+
 type NodeStatus string
 
 const (
@@ -58,6 +60,15 @@ func (n *Node) Send(to NodeID, payload any) {
 	})
 }
 
+// MoveTo records a movement request. The simulator applies it during commit.
+func (n *Node) MoveTo(target geometry.Position, maxStep float64) {
+	n.runtime.AddAction(Action{
+		Type:        ActionMove,
+		MoveTarget:  target,
+		MoveMaxStep: maxStep,
+	})
+}
+
 func (n *Node) SetTimer(delay int64) {
 	if delay < 1 {
 		delay = 1
@@ -75,4 +86,9 @@ type TopologyReader interface {
 
 type ActionBuffer interface {
 	AddAction(a Action)
+}
+
+// Mover applies a movement request to the simulation's spatial world.
+type Mover interface {
+	Move(id NodeID, target geometry.Position, maxStep float64) (from, to geometry.Position)
 }
